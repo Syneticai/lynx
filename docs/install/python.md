@@ -41,12 +41,40 @@ https://syneticai.github.io/lynx/simple
 | your hardware | install |
 |---|---|
 | NVIDIA desktop / server (CUDA) | `pip install --extra-index-url https://syneticai.github.io/lynx/simple golynx-gpu` |
-| Jetson, **JetPack 6.2** (Orin Nano, L4T R36.5.0) | `pip install --extra-index-url https://syneticai.github.io/lynx/simple golynx-jp6-2` |
-| Jetson, **JetPack 6.1** (AGX Orin, L4T R36.4.4) | `pip install --extra-index-url https://syneticai.github.io/lynx/simple golynx-jp6-1` |
+| Jetson with **TensorRT 8.x** | `pip install --extra-index-url https://syneticai.github.io/lynx/simple golynx-jp6-1` |
+| Jetson with **TensorRT 10** | `pip install --extra-index-url https://syneticai.github.io/lynx/simple golynx-jp6-2` |
 
-Check your JetPack with `cat /etc/nv_tegra_release` if you are not sure which lane you
-need. The two Jetson wheels carry the same platform tag, so pip cannot choose between them
-for you — that is why they have separate names.
+### Which Jetson lane
+
+**Your TensorRT version decides, not your JetPack version.** Check it first:
+
+```bash
+dpkg -l | grep -i tensorrt        # or: python3 -c "import tensorrt; print(tensorrt.__version__)"
+```
+
+- **`golynx-jp6-1`** does not require TensorRT. It runs through the CUDA execution
+  provider, so it works across JetPack 6.x including 6.0 / TensorRT 8.6. Start here if you
+  are unsure.
+- **`golynx-jp6-2`** is built against native TensorRT and needs **TensorRT 10**
+  (`libnvinfer.so.10`) present at import. On a TensorRT 8.x device it installs cleanly and
+  then fails with `libnvinfer.so.10: cannot open shared object file` — that message means
+  you want `jp6-1`.
+
+The names are historical; the two wheels carry the same platform tag, so pip cannot choose
+between them for you.
+
+> **Install the Jetson SDK in its own virtual environment.** Packages that pull a generic
+> CUDA build — `torch`, `ultralytics` and anything depending on them — ship CUDA 13
+> libraries that collide with the Jetson's native CUDA 12.2 when both are loaded in one
+> interpreter. The symptom is a **`Bus error (core dumped)` on `import lynx`**, with
+> nothing pointing at the real cause. A clean venv removes it:
+>
+> ```bash
+> python3 -m venv ~/lynx-env && source ~/lynx-env/bin/activate
+> pip install --extra-index-url https://syneticai.github.io/lynx/simple golynx-jp6-1
+> ```
+>
+> Export your YOLO models in a separate environment.
 
 Install **one** of these, not `golynx` as well: each is a complete SDK and they all provide
 the same `lynx` module.
