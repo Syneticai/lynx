@@ -1,20 +1,17 @@
 # LYNX Python API Reference
 
 The Python import path is always `import lynx`, regardless of which distribution
-(`lynx`, `lynx-cpu`, `lynx-jetson`, …) you installed. Python 3.10–3.14.
+(`golynx`, `golynx-gpu`, `golynx-jp6-1`, `golynx-jp6-2`) you installed. Python 3.10–3.14.
 
 ## Install
 
-> **🧪 Beta:** the beta ships from Synetic's own package index, not public PyPI
-> (see [README → Beta install](../README.md#-beta-install)):
-> `pip install lynx --extra-index-url <your beta index URL — provided at onboarding>`.
-> The plain commands below apply once the SDK reaches general availability on
-> public PyPI.
-
 ```bash
-pip install lynx                  # default — GPU on Linux, CoreML on macOS, DirectML on Windows
-pip install lynx-cpu              # Linux opt-in lean wheel, CPU-only ONNX Runtime
+pip install golynx                # Linux x86-64, macOS Apple silicon, Windows x64
 ```
+
+The distribution is `golynx`; the import is `lynx`. CUDA and Jetson builds are too large
+for PyPI and come from our public index — see
+[Install — Python](../install/python.md) for the lane that matches your hardware.
 
 ---
 
